@@ -1,32 +1,28 @@
-# BayarYuk — Fondasi Aplikasi PPOB
+# BayarYuk — fondasi aplikasi PPOB
 
-Aplikasi web modular berbahasa Indonesia memakai React, TypeScript, dan Vite. UI menyediakan katalog layanan serta pratinjau lokal agar alur antarmuka dapat dikerjakan tanpa mengaktifkan transaksi.
+Fondasi demo web multi-halaman berbasis React, TypeScript, dan Vite. UI berbahasa Indonesia dengan katalog, halaman aktivitas sesi, konsep promo, panel profil demo, dan pratinjau lokal.
 
-## Teknologi
-- React + TypeScript + Vite
-- React Router sebagai fondasi routing
-- Katalog domain bertipe, validasi tujuan, service preview, komponen dan stylesheet terpisah
-- Vitest untuk tes unit
-
-## Mulai lokal
+## Jalankan secara lokal
 ```bash
-npm ci
+npm install
 npm run dev
 ```
 
-## Pemeriksaan
+## Uji dan build
 ```bash
 npm test
 npm run build
 npm run preview
 ```
 
-## Batas implementasi saat ini
-- Katalog/nominal hanya contoh dan bukan penawaran provider.
-- Formulir menghasilkan pratinjau lokal; tidak membuat order, memanggil API, menyimpan nomor, atau memproses pembayaran.
-- Tidak ada tampilan metode pembayaran atau integrasi payment gateway.
-- Belum ada backend, autentikasi, atau koneksi supplier. Pembayaran dan flow transaksi live ditunda.
-- `.env.example` berisi nama konfigurasi kosong saja; jangan commit credential atau API key.
+## Struktur
+- `src/pages/`: Beranda, Layanan, Aktivitas, Ruang Inspirasi, Profil.
+- `src/features/ProductPreviewForm.tsx`: form data contoh dan pratinjau tanpa checkout/transaksi.
+- `src/domain/` dan `src/data/`: tipe domain, validasi tujuan, dan katalog contoh.
+- `src/styles/app.css`: sistem tampilan responsif aplikasi.
 
-## Deploy GitHub Pages
-Workflow `.github/workflows/pages.yml` membangun aplikasi dan menerbitkan `dist` otomatis setiap push ke `main`. Base path Vite disetel untuk repository `/bayaryuk-ppob/`.
+## Batas demo
+Tidak ada order, API provider, backend, penyimpanan akun, metode pembayaran, atau payment processing. Nominal, saldo, katalog, dan formulir hanyalah demo. Aktivitas hanya berada di memori sesi dan tidak disimpan setelah refresh.
+
+## GitHub Pages
+Workflow `.github/workflows/pages.yml` menjalankan tes dan `npm run build`, lalu deploy folder `dist` setiap push ke `main`. Vite memakai HashRouter agar rute halaman bekerja di GitHub Pages tanpa aturan rewrite server.
