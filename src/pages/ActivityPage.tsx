@@ -1,0 +1,11 @@
+import { Link } from 'react-router-dom';
+export interface SessionActivity { id: string; service: string; product: string; recipient: string; total: number; createdAt: string; }
+const fmt=(amount:number)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(amount);
+export function ActivityPage({ items }: { items: SessionActivity[] }) {
+  return <div className="page-stack activity-page"><div className="page-heading"><div><span className="eyebrow">LOG / 03</span><h1>Aktivitas sesi</h1><p>Catatan pratinjau lokal selama halaman masih terbuka.</p></div><span className="session-chip"><i/> SESI SEMENTARA</span></div>
+    <section className="activity-cover"><div><span className="eyebrow">PERSONAL HISTORY / LOCAL</span><h2>Jejak aktivitas,<br/><em>tanpa jejak transaksi.</em></h2><p>Daftar ini hanya memori sementara browser. Refresh halaman akan mengosongkannya.</p></div><div className="activity-cover-mark">0{items.length}<small>ITEM<br/>SESI</small></div></section>
+    <section className="activity-surface"><div className="section-header"><div><span className="eyebrow">RIWAYAT SEMENTARA</span><h2>Pratinjau yang dibuat</h2></div><div className="filter-chip">⌕ <span>Semua kategori</span>⌄</div></div>
+      {items.length===0?<div className="activity-empty"><div className="empty-graphic"><span>◷</span><i/><b/></div><h3>Belum ada aktivitas</h3><p>Setelah mencoba pratinjau katalog, ringkasannya akan muncul di halaman ini selama sesi berjalan.</p><Link to="/layanan" className="button-primary">Buka katalog <span>↗</span></Link></div>:<div className="activity-table"><div className="table-head"><span>LAYANAN / ITEM</span><span>TUJUAN (TERSAMAR)</span><span>WAKTU</span><span>TOTAL CONTOH</span></div>{items.map((item)=><div className="table-row" key={item.id}><div><b>{item.service}</b><small>{item.product}</small></div><span>{`••••${item.recipient.slice(-3)}`}</span><span>{new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit'}).format(new Date(item.createdAt))}</span><b>{fmt(item.total)}</b></div>)}</div>}
+    </section><p className="activity-legal"><b>Catatan:</b> Aktivitas tersebut bukan riwayat transaksi, tidak disimpan ke server, dan hilang ketika halaman dimuat ulang.</p>
+  </div>;
+}
