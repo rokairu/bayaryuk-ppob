@@ -1,15 +1,32 @@
-# BayarYuk — Demo PPOB
+# BayarYuk — Fondasi Aplikasi PPOB
 
-Prototipe storefront PPOB berbahasa Indonesia dengan antarmuka bergaya aplikasi dan layout responsif.
+Aplikasi web modular berbahasa Indonesia memakai React, TypeScript, dan Vite. UI menyediakan katalog layanan serta pratinjau lokal agar alur antarmuka dapat dikerjakan tanpa mengaktifkan transaksi.
 
-## Interaksi demo
-- Kategori pulsa, paket data, token/tagihan listrik, PDAM, dan BPJS.
-- Pilih produk, masukkan nomor contoh, tinjau ringkasan, lalu konfirmasi simulasi.
-- Riwayat simulasi hanya tersimpan sementara di memori halaman dan hilang saat halaman dimuat ulang.
-- Navigasi desktop/mobile, dompet demo, dan notifikasi/promo contoh.
+## Teknologi
+- React + TypeScript + Vite
+- React Router sebagai fondasi routing
+- Katalog domain bertipe, validasi tujuan, service preview, komponen dan stylesheet terpisah
+- Vitest untuk tes unit
 
-## Batasan
-Semua saldo, harga, produk, aktivitas, dan promo adalah data contoh. Tidak ada koneksi provider, pemrosesan order/pembayaran, akun pengguna, backend, maupun pengiriman atau penyimpanan nomor. Jangan gunakan untuk transaksi nyata.
+## Mulai lokal
+```bash
+npm ci
+npm run dev
+```
 
-## Deploy
-GitHub Actions menjalankan workflow pada setiap push ke branch `main` dan dapat dijalankan manual. Repository perlu mengaktifkan GitHub Pages dengan sumber **GitHub Actions** dan tanpa domain kustom untuk menggunakan URL GitHub Pages bawaan.
+## Pemeriksaan
+```bash
+npm test
+npm run build
+npm run preview
+```
+
+## Batas implementasi saat ini
+- Katalog/nominal hanya contoh dan bukan penawaran provider.
+- Formulir menghasilkan pratinjau lokal; tidak membuat order, memanggil API, menyimpan nomor, atau memproses pembayaran.
+- Tidak ada tampilan metode pembayaran atau integrasi payment gateway.
+- Belum ada backend, autentikasi, atau koneksi supplier. Pembayaran dan flow transaksi live ditunda.
+- `.env.example` berisi nama konfigurasi kosong saja; jangan commit credential atau API key.
+
+## Deploy GitHub Pages
+Workflow `.github/workflows/pages.yml` membangun aplikasi dan menerbitkan `dist` otomatis setiap push ke `main`. Base path Vite disetel untuk repository `/bayaryuk-ppob/`.

@@ -1,0 +1,40 @@
+import { useMemo, useState } from 'react';
+import { findService, services } from '../data/catalog';
+import type { ServiceCategory } from '../domain/catalog';
+import { validateRecipient } from '../domain/recipient';
+import { createLocalPreview, type LocalPreview } from '../services/checkout';
+import { ServicePicker } from '../components/ServicePicker';
+
+const currency = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
+
+export function Dashboard({ onToast }: { onToast: (message: string) => void }) {
+  const [serviceId, setServiceId] = useState<ServiceCategory>('Pulsa');
+  const [recipient, setRecipient] = useState('');
+  const [productId, setProductId] = useState('');
+  const [preview, setPreview] = useState<LocalPreview | null>(null);
+  const [recent, setRecent] = useState<LocalPreview[]>([]);
+  const [tab, setTab] = useState<'overview' | 'history'>('overview');
+  const service = useMemo(() => findService(serviceId), [serviceId]);
+  const selectedProduct = service.products.find((product) => product.id === productId);
+  const error = recipient ? validateRecipient(recipient, service.recipientKind) : null;
+
+  function selectService(next: ServiceCategory) { setServiceId(next); setRecipient(''); setProductId(''); setPreview(null); setTab('overview'); }
+  function submit(event: React.FormEvent<HTMLFormElement>) { event.preventDefault(); if (!selectedProduct) { onToast('Pilih produk terlebih dahulu.'); return; } const validation = validateRecipient(recipient, service.recipientKind); if (validation) { onToast(validation); return; } setPreview(createLocalPreview(serviceId, selectedProduct, recipient)); }
+  function confirmLocalPreview() { if (!preview) return; setRecent((items) => [preview, ...items].slice(0, 5)); setPreview(null); onToast('Pratinjau dicatat di sesi halaman ini. Tidak ada order yang dibuat.'); }
+
+  return <div className="page-content" id="beranda">
+    <div className="welcome-row"><div><h1>Halo, pengguna 👋</h1><p>Fondasi aplikasi PPOB BayarYuk</p></div><span className="date-chip">{new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date())}</span></div>
+    <section className="hero-card"><div className="hero-copy"><span className="hero-kicker">Kebutuhan digital di satu tempat</span><h2>Urus layanan<br />harian lebih mudah.</h2><p>Fondasi antarmuka untuk eksplorasi layanan PPOB.</p><button className="primary-button" onClick={() => document.getElementById('purchase-form')?.scrollIntoView({ behavior: 'smooth' })}>Pilih layanan <span>→</span></button></div><div className="hero-art" aria-hidden="true"><div className="mock-receipt"><small>RINGKASAN</small><b>BayarYuk</b><span>Isi kebutuhanmu<br />dengan langkah jelas</span></div><i>✦</i></div></section>
+    <div className="stat-row"><div className="stat-card"><span>◉</span><div><small>Contoh saldo</small><b>Rp250.000</b></div></div><div className="stat-card"><span>◷</span><div><small>Aktivitas sesi ini</small><b>{recent.length} item</b></div></div><div className="stat-card"><span>◇</span><div><small>Katalog</small><b>{services.length} layanan</b></div></div></div>
+    <ServicePicker selected={serviceId} onSelect={selectService} />
+    <div className="workspace-grid"><section className="surface" id="purchase-form"><div className="surface-heading"><div><span className="step-label">LANGKAH 1</span><h2>{service.id}</h2><p>Masukkan tujuan dan pilih produk untuk melihat pratinjau.</p></div></div>
+      <form onSubmit={submit} noValidate><label className="field-label" htmlFor="recipient">{service.recipientLabel}</label><div className="input-shell"><span>{service.recipientKind === 'phone' ? '+62' : 'ID'}</span><input id="recipient" inputMode="numeric" autoComplete="off" value={recipient} onChange={(event) => setRecipient(event.target.value.replace(/[^\d\s+-]/g, ''))} placeholder={service.recipientPlaceholder} aria-invalid={Boolean(error)} aria-describedby="recipient-help" /></div><small id="recipient-help" className={error ? 'field-help error-text' : 'field-help'}>{error ?? 'Data ini hanya digunakan lokal untuk menampilkan pratinjau; tidak dikirim ke layanan mana pun.'}</small>
+        <div className="field-label product-label">Pilih produk</div><div className="product-grid">{service.products.map((product) => <button type="button" key={product.id} aria-pressed={productId === product.id} className={productId === product.id ? 'product-card selected' : 'product-card'} onClick={() => { setProductId(product.id); setPreview(null); }}><b>{product.label}</b><small>Contoh nominal</small><strong>{currency(product.amount + product.fee)}</strong></button>)}</div>
+        <div className="price-summary"><div><span>Produk</span><b>{selectedProduct?.label ?? 'Belum dipilih'}</b></div><div><span>Biaya contoh</span><b>{selectedProduct ? currency(selectedProduct.fee) : '—'}</b></div><div className="price-total"><span>Total pratinjau</span><b>{selectedProduct ? currency(selectedProduct.amount + selectedProduct.fee) : '—'}</b></div></div>
+        <button className="submit-button" type="submit" disabled={!selectedProduct || Boolean(error) || !recipient}>Tinjau pratinjau <span>→</span></button>
+      </form><p className="disclaimer-inline">Tahap pembayaran sengaja belum dibuat. Tidak ada order atau transaksi.</p>
+    </section>
+    <aside className="surface side-surface" id="activity"><div className="side-heading"><div><span className="step-label">AKUN</span><h2>Ringkasan</h2></div></div><div className="wallet-preview"><small>CONTOH SALDO</small><b>Rp250.000</b><span>Data placeholder · bukan saldo aktual</span></div><div className="side-tabs"><button className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>Panduan</button><button className={tab === 'history' ? 'active' : ''} onClick={() => setTab('history')}>Aktivitas ({recent.length})</button></div>{tab === 'overview' ? <div className="guide-list"><div><span>1</span><p><b>Pilih layanan</b><small>Pulsa, data, listrik, air, atau BPJS.</small></p></div><div><span>2</span><p><b>Masukkan tujuan</b><small>ID hanya untuk tampilan pratinjau.</small></p></div><div><span>3</span><p><b>Tinjau detail</b><small>Belum ada metode pembayaran atau transaksi.</small></p></div></div> : <div className="history-list">{recent.length ? recent.map((item, index) => <div className="history-item" key={`${item.createdAt}-${index}`}><span>✓</span><div><b>{item.service} · {item.product.label}</b><small>{item.recipient} · pratinjau lokal</small></div><strong>{currency(item.total)}</strong></div>) : <p className="empty-state">Belum ada pratinjau di sesi ini.</p>}</div>}<div className="notice"><b>Fondasi awal</b><br />Katalog dan antarmuka lokal saja. Integrasi provider, akun, backend, dan pembayaran belum ditambahkan.</div></aside></div>
+    {preview && <div className="modal-layer" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPreview(null); }}><section className="preview-dialog" role="dialog" aria-modal="true" aria-labelledby="preview-title"><div className="dialog-top"><div><span className="step-label">PRATINJAU LOKAL</span><h2 id="preview-title">Periksa pilihanmu</h2></div><button className="close-button" aria-label="Tutup" onClick={() => setPreview(null)}>×</button></div><p className="dialog-copy">Ini hanya rangkuman tampilan. Belum ada proses pembayaran.</p><dl className="preview-details"><div><dt>Layanan</dt><dd>{preview.service}</dd></div><div><dt>Tujuan</dt><dd>{preview.recipient}</dd></div><div><dt>Produk</dt><dd>{preview.product.label}</dd></div><div><dt>Biaya contoh</dt><dd>{currency(preview.fee)}</dd></div><div className="preview-total"><dt>Total contoh</dt><dd>{currency(preview.total)}</dd></div></dl><div className="dialog-actions"><button className="secondary-button" onClick={() => setPreview(null)}>Kembali</button><button className="primary-button" onClick={confirmLocalPreview}>Simpan pratinjau sesi</button></div></section></div>}
+  </div>;
+}
